@@ -25,10 +25,21 @@
   <a class="btn" id="go" href="https://script.google.com/a/macros/vanderwallpainting.com/s/AKfycbxjXcCvYEpma_fOYJSiwuolDL6Q9KEdeDH4uZVFwNM7jzk0bI7Ki2-Pj6jXO0oyPSdM_w/exec">Open dashboard</a>
   <div class="tip" id="tip">To add it to your phone: tap Share, then Add to Home Screen.</div>
 <script>
-  // Opens the dashboard after a short pause, unless this page was opened to add it to the home screen (?stay).
-  if (!/[?&]stay\b/.test(location.search)) {
-    setTimeout(function () { location.href = document.getElementById('go').href; }, 600);
-  }
+  // Opens the dashboard at once. The one exception: the first visit to ?add,
+  // which stays on this page so the phone can add it to the home screen.
+  // A home screen icon saved from ?add (or the older ?stay) goes straight through every time after.
+  (function () {
+    var url = document.getElementById('go').href;
+    var adding = /[?&]add\b/.test(location.search);
+    var done = false;
+    try { done = localStorage.getItem('vw-added') === '1'; } catch (e) {}
+    if (adding && !done) {
+      try { localStorage.setItem('vw-added', '1'); } catch (e) {}
+      document.querySelector('p').textContent = 'Add this page to your home screen.';
+      return;
+    }
+    location.replace(url);
+  })();
 </script>
 </body>
 </html>
